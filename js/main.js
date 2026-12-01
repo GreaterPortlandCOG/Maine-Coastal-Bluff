@@ -24,8 +24,16 @@
   }
   function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
   function query(params) {
-    return fetch(CFG.bluffs.url + "/query?" + new URLSearchParams(Object.assign({ f: "json" }, params)))
-      .then(function (r) { return r.json(); });
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 20000);
+    return fetch(CFG.bluffs.url + "/query?" + new URLSearchParams(Object.assign({ f: "json" }, params)), { signal: controller.signal })
+      .then(function (r) {
+        if (!r.ok) throw new Error("Bluff service returned " + r.status);
+        return r.json();
+      }).then(function (data) {
+        if (data.error) throw new Error(data.error.message || "Bluff query failed");
+        return data;
+      }).finally(function () { clearTimeout(timeout); });
   }
   function sumStat(field, name) {
     return JSON.stringify([{ statisticType: "sum", onStatisticField: field, outStatisticFieldName: name }]);
@@ -35,6 +43,7 @@
   var nav = document.getElementById("section-nav");
   var toggle = document.querySelector(".topbar__toggle");
   var navLinks = $$(".sidenav__list a", nav);
+  var navGroups = $$(".sidenav__group", nav);
 
   function setNavOpen(open) {
     nav.classList.toggle("is-open", open);
@@ -51,15 +60,16 @@
       toggle.focus();
     }
   });
-  navLinks.forEach(function (link) {
+  navLinks.concat($$(".project-components a")).forEach(function (link) {
     link.addEventListener("click", function (e) {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       var section = document.querySelector(link.getAttribute("href"));
       if (!section) return;
       e.preventDefault();
       setNavOpen(false);
       section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
       history.replaceState(null, "", link.getAttribute("href"));
-      var heading = section.querySelector("h2");
+      var heading = document.getElementById(section.getAttribute("aria-labelledby"));
       if (heading) heading.focus({ preventScroll: true });
     });
   });
@@ -70,8 +80,12 @@
     var line = window.innerHeight * 0.35, current = null;
     sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= line) current = i; });
     navLinks.forEach(function (a, i) {
-      if (i === current) a.setAttribute("aria-current", "true");
+      if (i === current) a.setAttribute("aria-current", "location");
       else a.removeAttribute("aria-current");
+    });
+    var group = current == null ? null : navLinks[current].closest(".sidenav__group");
+    navGroups.forEach(function (g) {
+      g.classList.toggle("is-active", g === group);
     });
     var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
     bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
@@ -83,6 +97,22 @@
     requestAnimationFrame(function () { onScroll(); ticking = false; });
   }, { passive: true });
   onScroll();
+
+  document.addEventListener("click", function (event) {
+    if (nav.classList.contains("is-open") && !nav.contains(event.target) && !toggle.contains(event.target)) setNavOpen(false);
+  });
+  window.matchMedia("(min-width: 1024px)").addEventListener("change", function () { setNavOpen(false); });
+  var mobileNotice = document.querySelector(".mobile-notice");
+  var dismissNotice = document.querySelector(".mobile-notice__dismiss");
+  if (dismissNotice) {
+    dismissNotice.hidden = false;
+    dismissNotice.addEventListener("click", function () {
+      mobileNotice.hidden = true;
+      var headline = document.querySelector("h1");
+      headline.setAttribute("tabindex", "-1");
+      headline.focus({ preventScroll: true });
+    });
+  }
 
   /* ---------- Reveal-on-view helper ---------- */
   function onView(el, fn, margin) {
@@ -132,16 +162,36 @@
     }
   }
 
+  var statsStatus = document.querySelector("[data-stats-status]");
+  var lastStatsCheck = 0;
+  var statsLoading = false;
+  var statsRefreshMs = 30 * 60 * 1000;
+  function statsTime(timestamp) {
+    return new Date(timestamp).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+  }
   function loadStats() {
-    if (!CFG.bluffs || !CFG.bluffs.url) return;
+    if (!CFG.bluffs || !CFG.bluffs.url || statsLoading) return;
+    statsLoading = true;
     query({ where: CFG.bluffs.where || "1=1", groupByFieldsForStatistics: "STABILITY", outStatistics: sumStat(CFG.bluffs.lengthField, "len") })
       .then(function (d) {
-        if (!d.features) return;
+        if (!Array.isArray(d.features) || !d.features.length) throw new Error("No statistics returned");
+        var next = { S: 0, U: 0, H: 0 };
         d.features.forEach(function (f) {
-          if (f.attributes.STABILITY in stats) stats[f.attributes.STABILITY] = f.attributes.len / MI;
+          var a = f.attributes || {};
+          if (!Object.prototype.hasOwnProperty.call(next, a.STABILITY)) return;
+          if (typeof a.len !== "number" || !Number.isFinite(a.len) || a.len < 0) throw new Error("Invalid bluff length");
+          next[a.STABILITY] += a.len / MI;
         });
+        if (next.S + next.U + next.H <= 0) throw new Error("Empty bluff totals");
+        stats = next;
+        lastStatsCheck = Date.now();
         renderStats();
-      }).catch(function () { /* keep fallback numbers */ });
+        if (statsStatus) statsStatus.textContent = "MGS live totals \u00b7 checked " + statsTime(lastStatsCheck) + ".";
+      }).catch(function () {
+        if (statsStatus) statsStatus.textContent = lastStatsCheck
+          ? "Refresh unavailable. Showing MGS totals checked " + statsTime(lastStatsCheck) + "."
+          : "Live totals unavailable. Showing the MGS snapshot from October 9, 2026.";
+      }).finally(function () { statsLoading = false; });
   }
 
   // Animated counters: the final number is in the HTML, so it reads correctly without JS
@@ -165,6 +215,10 @@
   if (waffleEl) onView(waffleEl, function (el) { el.classList.add("is-in"); });
   renderStats();
   loadStats();
+  setInterval(function () { if (!document.hidden) loadStats(); }, statsRefreshMs);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && Date.now() - lastStatsCheck >= statsRefreshMs) loadStats();
+  });
 
   /* ---------- Scoring helpers (shared by calculator + pop-ups) ---------- */
   var LEVEL_PTS = { None: 0, Minimal: 2, Moderate: 4, Extensive: 6 };
@@ -327,21 +381,42 @@
   /* ---------- Step tracking (shared by diagram + map scrollies) ---------- */
   function trackSteps(scrolly, onStep) {
     var steps = $$(".step", scrolly);
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        steps.forEach(function (s) { s.classList.toggle("is-active", s === entry.target); });
-        onStep(entry.target);
-      });
-    }, { rootMargin: "-45% 0px -45% 0px" });
-    steps.forEach(function (s) { io.observe(s); });
+    var diagram = scrolly.classList.contains("scrolly--diagram");
+    var phoneLayout = window.matchMedia("(max-width: 1023px)");
+    var io;
+    function observe() {
+      if (io) io.disconnect();
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          steps.forEach(function (s) { s.classList.toggle("is-active", s === entry.target); });
+          onStep(entry.target);
+        });
+      }, { rootMargin: diagram && phoneLayout.matches ? "-60% 0px -10% 0px" : "-45% 0px -45% 0px" });
+      steps.forEach(function (s) { io.observe(s); });
+    }
+    observe();
+    if (diagram) phoneLayout.addEventListener("change", observe);
     return steps;
   }
 
   /* ---------- Bluff diagram ---------- */
   $$(".scrolly--diagram").forEach(function (scrolly) {
     var fig = scrolly.querySelector("[data-diagram]");
-    trackSteps(scrolly, function (step) { fig.setAttribute("data-focus", step.getAttribute("data-focus")); });
+    var captions = {
+      slope: "Gentler slope (left); steeper slope with potential failure (right).",
+      shape: "Height and the bluff profile influence stability.",
+      veg: "Roots help hold sediment in place.",
+      shore: "The shoreline buffers wave energy at the base of the bluff.",
+      water: "Surface runoff flows downhill; groundwater seeps through sediment.",
+      slr: "Higher water reaches and erodes the bluff toe.",
+      all: "Vegetation loss, runoff, and waves can weaken a bluff together."
+    };
+    trackSteps(scrolly, function (step) {
+      var focus = step.getAttribute("data-focus");
+      fig.setAttribute("data-focus", focus);
+      fig.querySelector("[data-diagram-caption]").textContent = captions[focus];
+    });
   });
 
   /* ---------- Photo annotations ----------
