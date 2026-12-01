@@ -22,12 +22,27 @@ window.STORY_CONFIG = {
     lengthField: "Shape__Length", // meters; used for the live mileage stats
     // Extra fields fetched on click for the pop-up
     popupFields: [
-      "STABILITY", "Score", "TYPE", "QUADNAME", "Confidence",
+      "OBJECTID", "STABILITY", "Score", "TYPE", "QUADNAME", "Confidence",
       "ToeErosion", "ExposedSedimentOnSlopes", "LandslidesOrSlumps", "FallenTrees",
       "GroundwaterOrRunoff", "FailedArmor", "Aspect", "Height", "Slope",
       "Sediment_Value", "Sediment_Score", "Habitat_Count", "Landcover", "Shape__Length",
+      "SpecialHabitatType_SandDune", "SpecialHabitatType_TWWH", "SpecialHabitatType_Eelgrass",
+      "SpecialHabitatType_Shellfish", "SpecialHabitatType_MarineWorm", "SpecialHabitatType_EssHabitat",
+      "SpecialHabitatType_ETSC", "SpecialHabitatType_ShrbrdArea", "CBEP_FringingMarsh",
     ],
   },
+
+  habitats: [
+    { field: "SpecialHabitatType_SandDune", label: "Sand dunes" },
+    { field: "SpecialHabitatType_TWWH", label: "Tidal waterfowl and wading bird habitat" },
+    { field: "SpecialHabitatType_Eelgrass", label: "Seagrass" },
+    { field: "SpecialHabitatType_Shellfish", label: "Shellfish beds" },
+    { field: "SpecialHabitatType_MarineWorm", label: "Marine worm beds" },
+    { field: "SpecialHabitatType_EssHabitat", label: "Essential habitat" },
+    { field: "SpecialHabitatType_ETSC", label: "Rare species" },
+    { field: "SpecialHabitatType_ShrbrdArea", label: "Shorebird areas" },
+    { field: "CBEP_FringingMarsh", label: "Fringing marsh" },
+  ],
 
   colors: {
     S: "#2a9d6f",

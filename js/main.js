@@ -22,6 +22,21 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  function setExternalLinks(root) {
+    $$("a[href]", root).forEach(function (a) {
+      if (!/^https?:/i.test(a.getAttribute("href"))) return;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      if (!a.querySelector(".sr-only")) {
+        var hint = document.createElement("span");
+        hint.className = "sr-only";
+        hint.textContent = " (opens in a new tab)";
+        a.appendChild(hint);
+      }
+    });
+  }
+  setExternalLinks(document);
+
   function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
   function query(params) {
     var controller = new AbortController();
@@ -162,13 +177,10 @@
     }
   }
 
-  var statsStatus = document.querySelector("[data-stats-status]");
+  var statsContainer = document.querySelector(".stats");
   var lastStatsCheck = 0;
   var statsLoading = false;
   var statsRefreshMs = 30 * 60 * 1000;
-  function statsTime(timestamp) {
-    return new Date(timestamp).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
-  }
   function loadStats() {
     if (!CFG.bluffs || !CFG.bluffs.url || statsLoading) return;
     statsLoading = true;
@@ -186,11 +198,13 @@
         stats = next;
         lastStatsCheck = Date.now();
         renderStats();
-        if (statsStatus) statsStatus.textContent = "MGS live totals \u00b7 checked " + statsTime(lastStatsCheck) + ".";
+        if (statsContainer) {
+          statsContainer.dataset.source = "live";
+          statsContainer.dataset.updated = new Date(lastStatsCheck).toISOString();
+        }
       }).catch(function () {
-        if (statsStatus) statsStatus.textContent = lastStatsCheck
-          ? "Refresh unavailable. Showing MGS totals checked " + statsTime(lastStatsCheck) + "."
-          : "Live totals unavailable. Showing the MGS snapshot from October 9, 2026.";
+        // Preserve the static source credit and the most recent valid totals.
+        if (statsContainer) statsContainer.dataset.source = lastStatsCheck ? "cached" : "snapshot";
       }).finally(function () { statsLoading = false; });
   }
 
@@ -504,54 +518,47 @@
     return String(q || "").split("-").map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(" ");
   }
   function popupHTML(a) {
-    var r = a.STABILITY, label = CFG.labels[r] || r;
-    var head = '<div class="pop__head"><div><p class="pop__place">' + esc(placeName(a.QUADNAME) || "Maine coast") + "</p>" +
-      '<span class="pop__rating pop__rating--' + esc(r) + '">' + esc(label) + "</span></div>";
-    var lenFt = a.Shape__Length ? Math.round(a.Shape__Length * 3.28084) + " ft segment" : "";
-
-    if (a.Score == null) {
-      return '<div class="pop">' + head + "</div>" +
-        '<p class="pop__empty">Rated from earlier mapping. Detailed scores cover the 2026 Casco Bay update; the rest of the coast follows by 2029.</p>' +
-        '<p class="pop__foot">' + esc(lenFt) + "</p></div>";
-    }
-
+    var r = a.STABILITY, label = CFG.labels[r] || "Not recorded";
+    var hasScore = typeof a.Score === "number" && Number.isFinite(a.Score);
     var vis = 0;
     var bars = SC.visible.map(function (f) {
-      var lv = a[f.field], pts = LEVEL_PTS[lv];
+      var pts = LEVEL_PTS[a[f.field]];
       if (pts == null) pts = 0;
       vis += pts;
       return "<li><span>" + esc(f.label) + '</span><span class="pop__bar"><i style="width:' + (pts / 6 * 100) + '%"></i></span><b>' + pts + "</b></li>";
     }).join("");
     var tPts = [ASPECT_PTS[a.Aspect], heightPts(a.Height), slopePts(a.Slope)];
-    var ter = tPts.reduce(function (s, p) { return s + (p || 0); }, 0);
+    var ter = tPts.reduce(function (sum, pts) { return sum + (pts || 0); }, 0);
     var m = SC.terrainMultiplier(vis);
     var chips = [["Faces", a.Aspect, tPts[0]], ["Height", a.Height, tPts[1]], ["Slope", a.Slope, tPts[2]]].map(function (c) {
-      var v = c[1];
-      if (v != null && !isNaN(parseFloat(v)) && !/[<>%-]/.test(v)) v = Math.round(parseFloat(v)) + (c[0] === "Slope" ? "%" : " ft");
-      return "<span><small>" + c[0] + "</small> " + esc(v == null ? "—" : v) + " · " + (c[2] == null ? "–" : c[2]) + "</span>";
+      var value = c[1];
+      if (value != null && !isNaN(parseFloat(value)) && !/[<>%-]/.test(value)) value = Math.round(parseFloat(value)) + (c[0] === "Slope" ? "%" : " ft");
+      return "<span><small>" + c[0] + "</small> " + esc(value == null ? "Not recorded" : value) + "</span>";
     }).join("");
-
-    // ~95% of stored MGS scores match the published formula exactly; note any gap rather than hide it
-    var gap = a.Score - (vis + ter * m);
+    var gap = hasScore ? a.Score - (vis + ter * m) : 0;
     var gapNote = gap ? "Recorded MGS score differs from the formula by " + (gap > 0 ? "+" : "") + gap + "." : "";
-
-    var hab = a.Habitat_Count || 0, dots = "";
-    for (var i = 0; i < 9; i++) dots += '<i class="' + (i < hab ? "on" : "") + '"></i>';
-
-    return '<div class="pop">' + head +
-      '<div class="pop__score"><b>' + a.Score + "</b><span>score</span></div></div>" +
-      gaugeHTML(a.Score) +
+    var scoring = hasScore ? gaugeHTML(a.Score) +
+      '<details class="pop__details"><summary>How this score is calculated</summary>' +
       '<p class="pop__h"><span>Visible signs</span><span>' + vis + " pts</span></p>" +
       '<ul class="pop__bars">' + bars + "</ul>" +
       '<p class="pop__h"><span>Terrain ' + multLabel(m) + "</span><span>" + ter * m + " pts</span></p>" +
-      '<div class="pop__terrain">' + chips + "</div>" +
-      '<div class="pop__row">' +
-      '<div class="pop__mini"><small>Sediment value</small><b>' + esc(a.Sediment_Value || "—") + "</b>" +
-      (a.Sediment_Score != null ? " <small style=\"display:inline\">(" + a.Sediment_Score + " pts)</small>" : "") + "</div>" +
-      '<div class="pop__mini"><small>Habitats nearby</small><b>' + hab + '</b><span class="pop__dots" aria-hidden="true">' + dots + "</span></div>" +
-      "</div>" +
-      '<p class="pop__foot">' + esc([a.Confidence ? "Confidence: " + a.Confidence : "", lenFt, gapNote].filter(Boolean).join(" · ")) + "</p>" +
-      "</div>";
+      '<div class="pop__terrain">' + chips + "</div></details>" :
+      '<p class="pop__empty">Earlier mapping; a detailed stability score is not recorded for this segment.</p>';
+    var habitats = (CFG.habitats || []).filter(function (h) { return /^yes$/i.test(String(a[h.field] || "").trim()); });
+    var hasCount = typeof a.Habitat_Count === "number" && Number.isFinite(a.Habitat_Count);
+    var habitatList = habitats.length ? '<ul class="pop__habitats">' + habitats.map(function (h) { return "<li>" + esc(h.label) + "</li>"; }).join("") + "</ul>" :
+      '<p class="pop__empty">' + (hasCount && a.Habitat_Count === 0 ? "No special habitats recorded within 328 ft." : "Habitat types are not recorded for this segment.") + "</p>";
+    if (hasCount && a.Habitat_Count > habitats.length && habitats.length) habitatList += '<p class="pop__empty">Some habitat types are not recorded.</p>';
+    var lenFt = typeof a.Shape__Length === "number" ? Math.round(a.Shape__Length * 3.28084) + " ft segment" : "";
+    var foot = [a.Confidence ? "Confidence: " + a.Confidence : "", lenFt, gapNote].filter(Boolean).join(" \u00b7 ");
+    return '<div class="pop"><p class="pop__place">' + esc(placeName(a.QUADNAME) || "Maine coast") + "</p>" +
+      '<section class="pop__section"><h3><span>1</span>Stability rating</h3><div class="pop__head">' +
+      '<span class="pop__rating pop__rating--' + esc(r) + '">' + esc(label) + "</span>" +
+      (hasScore ? '<div class="pop__score"><b>' + esc(a.Score) + "</b><span>score</span></div>" : "") + "</div>" + scoring + "</section>" +
+      '<section class="pop__section"><h3><span>2</span>Sediment value</h3><span class="pop__value">' + esc(a.Sediment_Value || "Not recorded") + "</span>" +
+      (a.Sediment_Score != null ? "<p>Sediment score: <strong>" + esc(a.Sediment_Score) + "</strong></p>" : '<p class="pop__empty">A sediment score is not recorded.</p>') + "</section>" +
+      '<section class="pop__section"><h3><span>3</span>Nearby habitats</h3><p><strong class="pop__value">' + (hasCount ? esc(a.Habitat_Count) : "Not recorded") + "</strong>special habitats within 328 ft</p>" + habitatList + "</section>" +
+      '<p class="pop__foot">' + esc(foot) + "</p></div>";
   }
 
   function makeMap(el, opts) {
@@ -594,30 +601,76 @@
     };
 
     if (popups) {
-      group.on("click", function (e) {
-        var layer = e.layer, f = layer.feature;
-        var id = f.id != null ? f.id : f.properties.OBJECTID;
-        var prev = selected;
+      var owner = el.closest(".scrolly--map, .map-panel");
+      var exampleLayer = null;
+      var exampleRequest = 0;
+      function showSegment(layer, latlng, attributes) {
+        map.closePopup();
         selected = layer;
-        if (prev) prev.setStyle(styleFor(prev.feature));
-        layer.setStyle(styleFor(f));
-        layer.bringToFront();
-        var pop = L.popup({ className: "bluff-pop", maxWidth: 320, autoPanPaddingTopLeft: [20, 70] })
-          .setLatLng(e.latlng).setContent('<div class="pop"><p class="pop__place">Loading…</p></div>').openOn(map);
-        query({ objectIds: id, outFields: CFG.bluffs.popupFields.join(","), returnGeometry: "false" })
-          .then(function (d) {
-            var a = d.features && d.features[0] && d.features[0].attributes;
-            pop.setContent(a ? popupHTML(a) : '<p class="pop__empty">No details for this segment.</p>');
-          })
-          .catch(function () { pop.setContent('<p class="pop__empty">Couldn\'t load details. Try again.</p>'); });
+        if (layer) {
+          layer.setStyle({ color: CFG.colors[layer.feature.properties.STABILITY] || CFG.colors.muted, weight: 8, opacity: 1 });
+          layer.bringToFront();
+        }
+        var pop = L.popup({
+          className: "bluff-pop", maxWidth: 356,
+          maxHeight: Math.max(160, el.clientHeight - 200),
+          autoPanPaddingTopLeft: [12, 64], autoPanPaddingBottomRight: [12, 48]
+        }).setLatLng(latlng).setContent(attributes ? popupHTML(attributes) : '<div class="pop"><p role="status">Loading segment details...</p></div>').openOn(map);
+        if (!attributes && layer) {
+          var f = layer.feature;
+          query({ objectIds: f.id != null ? f.id : f.properties.OBJECTID, outFields: CFG.bluffs.popupFields.join(","), returnGeometry: "false" })
+            .then(function (data) {
+              if (!pop.isOpen()) return;
+              var a = data.features && data.features[0] && data.features[0].attributes;
+              pop.setContent(a ? popupHTML(a) : '<p class="pop__empty">No details for this segment.</p>');
+            }).catch(function () {
+              if (pop.isOpen()) pop.setContent('<p class="pop__empty">Could not load details. Select the line to try again.</p>');
+            });
+        }
+      }
+      group.on("click", function (event) {
+        exampleRequest++;
+        showSegment(event.layer, event.latlng);
       });
-      // Step cards step aside while a pop-up is open so they never cover it
-      map.on("popupopen", function () { el.closest(".scrolly").classList.add("has-popup"); });
+      map.cancelExample = function () { exampleRequest++; };
+      map.openExampleSegment = function () {
+        var request = ++exampleRequest;
+        return query({
+          where: "Score IS NOT NULL AND QUADNAME = 'orrs-island' AND STABILITY IN ('S','U','H')",
+          outFields: CFG.bluffs.popupFields.join(","), returnGeometry: "true", outSR: "4326",
+          orderByFields: "OBJECTID", resultRecordCount: "1"
+        }).then(function (data) {
+          if (request !== exampleRequest) return;
+          var feature = data.features && data.features[0];
+          var paths = feature && feature.geometry && feature.geometry.paths;
+          if (!paths || !paths[0] || !paths[0].length) throw new Error("No example geometry");
+          var point = paths[0][Math.floor(paths[0].length / 2)];
+          map.closePopup();
+          map.setView([point[1], point[0]], 14, { animate: false });
+          var geo = { type: "Feature", properties: feature.attributes, geometry: { type: "MultiLineString", coordinates: paths } };
+          var highlight = L.geoJSON(geo, { interactive: false }).addTo(map);
+          var layer;
+          highlight.eachLayer(function (child) { layer = child; });
+          showSegment(layer, [point[1], point[0]], feature.attributes);
+          exampleLayer = highlight;
+        }).catch(function () {
+          if (request === exampleRequest) notice(el, "Could not load the example. Select a bluff line or try again.");
+        });
+      };
+      map.on("popupopen", function (event) {
+        if (owner) owner.classList.add("has-popup");
+        var content = event.popup.getElement().querySelector(".leaflet-popup-content");
+        content.tabIndex = 0;
+        content.setAttribute("role", "region");
+        content.setAttribute("aria-label", "Coastal bluff segment details");
+      });
       map.on("popupclose", function () {
-        el.closest(".scrolly").classList.remove("has-popup");
-        if (selected) { var s = selected; selected = null; s.setStyle(styleFor(s.feature)); }
+        if (owner) owner.classList.remove("has-popup");
+        if (selected) { var previous = selected; selected = null; previous.setStyle(styleFor(previous.feature)); }
+        if (exampleLayer) { map.removeLayer(exampleLayer); exampleLayer = null; }
       });
     }
+    setExternalLinks(el);
     return map;
   }
 
@@ -641,30 +694,51 @@
     if (!mapEl) return;
     var map = makeMap(mapEl, { keyboard: true, zoomControl: true, popups: scrolly.hasAttribute("data-popups") });
     var keys = $$("[data-key]", scrolly);
-    // Start in the first step's view so the map is right before any step activates
+    var activeStep = null;
     var first = scrolly.querySelector(".step");
     if (first) {
       var fc = (first.getAttribute("data-center") || "").split(",").map(Number);
-      if (fc.length === 2 && !isNaN(fc[0])) map.setView(fc, Number(first.getAttribute("data-zoom")) || 8);
+      if (fc.length === 2 && !isNaN(fc[0])) map.setView(fc, Number(first.getAttribute("data-zoom")) || 10);
       map.setBluffView(first.getAttribute("data-view"));
     }
     trackSteps(scrolly, function (step) {
+      if (step === activeStep) return;
+      activeStep = step;
+      if (map.cancelExample) map.cancelExample();
       var c = (step.getAttribute("data-center") || "").split(",").map(Number);
       var z = Number(step.getAttribute("data-zoom")) || map.getZoom();
       map.closePopup();
+      var example = step.hasAttribute("data-example");
       if (c.length === 2 && !isNaN(c[0])) {
-        if (reduceMotion) map.setView(c, z, { animate: false });
+        if (reduceMotion || example) map.setView(c, z, { animate: false });
         else map.flyTo(c, z, { duration: 1.4 });
       }
-      var v = step.getAttribute("data-view");
-      map.setBluffView(v);
-      keys.forEach(function (k) {
-        var kv = k.getAttribute("data-key");
-        k.hidden = !(kv === v || (kv === "stability" && v === "highly"));
+      var view = step.getAttribute("data-view");
+      map.setBluffView(view);
+      keys.forEach(function (key) {
+        var kind = key.getAttribute("data-key");
+        key.hidden = !(kind === view || (kind === "stability" && view === "highly"));
+      });
+      if (example && map.openExampleSegment) map.openExampleSegment();
+    });
+    $$("[data-open-example]", scrolly).forEach(function (button) {
+      button.addEventListener("click", function () {
+        button.disabled = true;
+        map.openExampleSegment().finally(function () { button.disabled = false; });
       });
     });
     window.addEventListener("resize", function () { map.invalidateSize(); });
     setTimeout(function () { map.invalidateSize(); }, 200);
+  });
+
+  $$(".map-panel[data-map]").forEach(function (panel) {
+    var el = document.getElementById(panel.getAttribute("data-map"));
+    if (!el) return;
+    var map = makeMap(el, { keyboard: true, zoomControl: true, popups: panel.hasAttribute("data-popups") });
+    var center = panel.getAttribute("data-center").split(",").map(Number);
+    map.setView(center, Number(panel.getAttribute("data-zoom")) || 11);
+    map.setBluffView(panel.getAttribute("data-view"));
+    window.addEventListener("resize", function () { map.invalidateSize(); });
   });
 
   loadBluffs();
