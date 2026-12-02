@@ -50,9 +50,9 @@
         </li>
         <li>
           <div class="sidenav__group">
-            <p class="sidenav__label">2026 Data Update</p>
+            <p class="sidenav__label">2026 data update</p>
             <ol class="sidenav__sublist">
-              <li><a href="#by-the-numbers">What's new</a></li>
+              <li><a href="#whats-new">What's new</a></li>
               <li><a href="#rating">How bluffs are rated</a></li>
               <li><a href="#updates-2026">The 2026 map</a></li>
               <li><a href="#high-risk">High risk areas</a></li>
@@ -64,17 +64,14 @@
             <p class="sidenav__label">Management</p>
             <ol class="sidenav__sublist">
               <li><a href="#land-use">Land use</a></li>
+              <li><a href="#model-ordinance">Model ordinance</a></li>
               <li><a href="#case-studies">Case studies</a></li>
             </ol>
           </div>
         </li>
         <li><a class="sidenav__direct" href="#highlights">Learn more</a></li>
       </ol>
-      <div class="sidenav__contact">
-        <p>Questions or feedback?</p>
-        <a href="mailto:info@gpcog.org">Contact us</a
-        ><span>info@gpcog.org</span>
-      </div>
+      <div class="sidenav__contact"><a href="mailto:info@gpcog.org">Contact &amp; feedback<span>info@gpcog.org</span></a></div>
     </nav>
 
     <main id="story" tabindex="-1">
@@ -392,6 +389,17 @@
                 >
               </p>
             </div>
+            <aside id="by-the-numbers" class="data-summary" aria-labelledby="h-by-the-numbers">
+              <h4 id="h-by-the-numbers" tabindex="-1">Maine's mapped bluffs</h4>
+              <p>Statewide context, including mapping outside the 2026 Casco Bay update.</p>
+              <div class="stats">
+                <p class="stat"><span class="stat__num" data-stat="bluffMiles">1,689</span><span class="stat__label">miles of coastal bluff mapped</span></p>
+                <p class="stat"><span class="stat__num" data-stat="movingMiles">579</span><span class="stat__label">miles unstable or highly unstable</span></p>
+                <p class="stat"><span class="stat__num" data-stat="highMiles">77</span><span class="stat__label">miles highly unstable</span></p>
+              </div>
+              <p class="data-source">Data source: <a href="https://www.maine.gov/dacf/mgs/pubs/digital/bluffs.htm" target="_blank" rel="noopener noreferrer">Maine Geological Survey coastal bluff data</a>.</p>
+              <noscript><p class="fine">Figures show the October 9, 2026 MGS snapshot.</p></noscript>
+            </aside>
           </div>
         </section>
 
@@ -435,17 +443,8 @@
                   aria-labelledby="diagram-title diagram-desc"
                 >
                   <title id="diagram-title">How coastal bluffs change</title>
-                  <desc id="diagram-desc">
-                    A conceptual cross-section highlights slope, shape,
-                    vegetation, shoreline, water, and sea level as you scroll.
-                    Gentle and steep slopes are compared; the steep face shows a
-                    potential slump. Surface runoff flows downhill along the
-                    bluff face. Groundwater moves down through sediment and
-                    seeps out of the face. In the final view, fewer trees and
-                    exposed ground show how vegetation loss combines with water
-                    and toe erosion.
-                  </desc>
-                  <defs>
+                  <desc id="diagram-desc">One coastal bluff scene highlights slope, profile, vegetation, shoreline processes, runoff, groundwater, and sea level. Plant cover grows along the face. Waves move toward the beach. The final view shows how vegetation loss, water, and erosion act together.</desc>
+                  <defs><clipPath id="dg-sea-clip"><path d="M560 414 H800 V480 Z" /></clipPath>
                     <marker
                       id="dg-water-arrow"
                       viewBox="0 0 10 10"
@@ -491,108 +490,35 @@
                     </symbol>
                   </defs>
                   <g data-part="base">
-                    <path
-                      d="M0 155 L310 170 Q350 177 370 220 L430 350 Q450 390 500 398 L800 425 V470 H0Z"
-                      fill="#e2cfab"
-                    />
-                    <path
-                      d="M0 155 L310 170 Q350 177 370 220 L430 350 Q450 390 500 398 L800 425 V470 H0Z"
-                      fill="url(#dg-sediment)"
-                    />
-                    <path
-                      d="M0 290 L390 310 M0 355 L430 370"
-                      stroke="#c5a97d"
-                      stroke-width="3"
-                      fill="none"
-                    />
-                    <path
-                      d="M0 155 L310 170 Q350 177 370 220 L430 350 Q450 390 500 398"
-                      fill="none"
-                      stroke="#8c704d"
-                      stroke-width="3"
-                    />
-                    <path
-                      d="M0 153 L310 168"
-                      stroke="#6a8a4a"
-                      stroke-width="6"
-                    />
-                    <g transform="translate(153 104)">
-                      <path d="M0 9 L31 -15 L63 9Z" fill="#003f67" />
-                      <path
-                        d="M7 9 H56 V57 L7 54Z"
-                        fill="#e8f0f6"
-                        stroke="#003f67"
-                        stroke-width="2"
-                      />
-                      <path d="M28 57 V29 H40 V58" fill="#003f67" />
-                    </g>
+                    <path d="M0 155 L310 170 Q350 177 370 220 L430 350 Q450 390 500 398 L800 480 V500 H0Z" fill="#e2cfab" />
+                    <path d="M0 155 L310 170 Q350 177 370 220 L430 350 Q450 390 500 398 L800 480 V500 H0Z" fill="url(#dg-sediment)" />
+                    <path d="M0 290 L390 310 M0 355 L430 370" stroke="#c5a97d" stroke-width="3" fill="none" />
+                    <path d="M0 155 L310 170 Q350 177 370 220 L430 350 Q450 390 500 398 L800 480" fill="none" stroke="#8c704d" stroke-width="3" />
+                    <path d="M0 153 L310 168" stroke="#6a8a4a" stroke-width="6" />
+                    <g transform="translate(153 104)"><path d="M0 9 L31 -15 L63 9Z" fill="#003f67" /><path d="M7 9 H56 V57 L7 54Z" fill="#e8f0f6" stroke="#003f67" stroke-width="2" /><path d="M28 57 V29 H40 V58" fill="#003f67" /></g>
                   </g>
                   <g data-part="veg">
-                    <g class="dg-tree--lost">
-                      <use
-                        href="#dg-tree"
-                        x="20"
-                        y="72"
-                        width="60"
-                        height="100"
-                      />
+                    <g class="dg-tree--lost"><use href="#dg-tree" x="20" y="72" width="60" height="100" /></g>
+                    <use href="#dg-tree" x="74" y="76" width="60" height="100" />
+                    <g class="dg-tree--lost"><use href="#dg-tree" x="240" y="83" width="60" height="100" /></g>
+                    <g class="dg-groundcover">
+                      <path d="M337 190 l-4 20 m4 -20 l12 16 M365 221 l-4 18 m4 -18 l11 15 M387 266 l-4 17 m4 -17 l10 13 M410 316 l-4 17 m4 -17 l10 13" fill="none" stroke="#8c704d" stroke-width="2" />
+                      <circle cx="337" cy="183" r="15" fill="#559868" /><circle cx="365" cy="215" r="12" fill="#3d795a" />
+                      <circle cx="386" cy="258" r="13" fill="#559868" /><circle cx="408" cy="307" r="11" fill="#3d795a" /><circle cx="431" cy="351" r="10" fill="#559868" />
                     </g>
-                    <use
-                      href="#dg-tree"
-                      x="74"
-                      y="76"
-                      width="60"
-                      height="100"
-                    />
-                    <g class="dg-tree--lost">
-                      <use
-                        href="#dg-tree"
-                        x="240"
-                        y="83"
-                        width="60"
-                        height="100"
-                      />
-                    </g>
-                    <path
-                      class="dg-groundcover"
-                      d="M335 193 l-13 -12 m13 12 l4 -18 M379 251 l-13 -9 m13 9 l3 -16 M406 316 l-13 -9 m13 9 l3 -16"
-                      fill="none"
-                      stroke="#3d795a"
-                      stroke-width="4"
-                    />
                   </g>
                   <g data-part="shore">
-                    <path
-                      d="M470 398 Q580 384 670 411 L800 422 V470 H445Z"
-                      fill="#e9ddbd"
-                    />
-                    <path
-                      d="M486 402 Q585 391 680 415"
-                      fill="none"
-                      stroke="#af9568"
-                      stroke-width="2"
-                    />
-                    <ellipse cx="530" cy="400" rx="18" ry="9" fill="#89918e" />
-                    <ellipse cx="562" cy="402" rx="12" ry="6" fill="#a3aaa6" />
-                    <text
-                      x="500"
-                      y="475"
-                      class="dg-label dg-label--shore dg-label--detail"
-                    >
-                      The shore buffers wave energy
-                    </text>
+                    <path d="M478 389 L560 414 L590 435 L501 407Z" fill="#e9ddbd" stroke="#af9568" stroke-width="2" />
+                    <ellipse cx="512" cy="399" rx="14" ry="6" fill="#89918e" /><ellipse cx="538" cy="407" rx="10" ry="5" fill="#a3aaa6" />
+                    <path class="dg-swash" d="M613 428 Q575 418 540 405" fill="none" stroke="#4887a4" stroke-width="3" stroke-dasharray="12 10" />
+                    <text x="490" y="340" class="dg-label dg-label--shore dg-label--detail">Waves meet the beach</text>
                   </g>
                   <g data-part="sea">
-                    <path
-                      d="M558 415 Q610 407 660 415 T800 415 V470 H540Z"
-                      fill="#b7d9e6"
-                    />
-                    <path
-                      d="M558 415 Q610 407 660 415 T800 415"
-                      fill="none"
-                      stroke="#4887a4"
-                      stroke-width="3"
-                    />
+                    <path d="M560 414 H800 V480Z" fill="#b7d9e6" />
+                    <path d="M560 414 H800" stroke="#4887a4" stroke-width="2" />
+                    <g clip-path="url(#dg-sea-clip)">
+                      <path class="dg-wave" d="M610 427 Q640 415 670 427 T800 427 M680 450 Q710 438 740 450 T830 450" fill="none" stroke="#4887a4" stroke-width="3" />
+                    </g>
                   </g>
                   <g data-part="shape">
                     <path
@@ -612,9 +538,8 @@
                   <g data-part="slr">
                     <path
                       class="slr-water"
-                      d="M439 365 H800 V470 H540 L500 398 Q450 390 439 365"
-                      fill="#6eaac4"
-                      opacity=".55"
+                      d="M439 365 H800 V480 L500 398 Q450 390 439 365Z"
+                      fill="#b7d9e6"
                     />
                     <path
                       class="slr-line"
@@ -673,58 +598,8 @@
                     </text>
                   </g>
                   <g data-part="slope">
-                    <rect width="800" height="500" fill="white" />
-                    <text x="28" y="72" class="dg-label">Gentler slope</text>
-                    <path d="M28 185 H95 L330 360 H28Z" fill="#e2cfab" />
-                    <path
-                      d="M28 183 H95 L330 360"
-                      fill="none"
-                      stroke="#3d795a"
-                      stroke-width="5"
-                    />
-                    <path
-                      d="M95 185 H330 V360"
-                      fill="none"
-                      stroke="#8b969b"
-                      stroke-dasharray="6 6"
-                      stroke-width="2"
-                    />
-                    <text x="28" y="415" class="dg-label dg-label--detail">
-                      More gradual change in height
-                    </text>
-                    <text x="441" y="72" class="dg-label">Steeper slope</text>
-                    <path d="M441 185 H595 L657 360 H441Z" fill="#e2cfab" />
-                    <path
-                      d="M441 183 H595 L657 360"
-                      fill="none"
-                      stroke="#b76520"
-                      stroke-width="5"
-                    />
-                    <path
-                      d="M580 190 Q548 294 657 360"
-                      fill="none"
-                      stroke="#b81f30"
-                      stroke-width="3"
-                      stroke-dasharray="7 5"
-                    />
-                    <path
-                      class="dg-slump"
-                      d="M629 225 Q685 250 688 309"
-                      fill="none"
-                      stroke="#b81f30"
-                      stroke-width="4"
-                      marker-end="url(#dg-failure-arrow)"
-                    />
-                    <text x="441" y="415" class="dg-label dg-label--detail">
-                      Greater potential for slope failure
-                    </text>
-                    <text
-                      x="28"
-                      y="472"
-                      class="dg-label dg-label--secondary dg-label--detail"
-                    >
-                      Slope is one factor; conditions at each site matter.
-                    </text>
+                    <path d="M364 208 L431 351" fill="none" stroke="#b76520" stroke-width="8" stroke-linecap="round" />
+                    <text x="465" y="265" class="dg-label">Slope</text>
                   </g>
                 </svg>
                 <figcaption>
@@ -768,11 +643,11 @@
           </div>
 
           <div class="wrap wrap--wide">
-            <h4 class="sub" id="explore-types">Different Bluff Ratings</h4>
+            <h4 class="sub" id="explore-types">Bluff stability examples</h4>
             <div class="photo-grid">
               <figure
                 class="photo"
-                data-annotations='[{"type":"ellipse","x":50,"y":38,"rx":30,"ry":14,"n":1},{"type":"circle","x":28,"y":80,"r":9,"n":2}]'
+                data-annotations='[{"type":"ellipse","x":50,"y":38,"rx":30,"ry":14,"n":1},{"type":"circle","x":35,"y":62,"r":9,"n":2}]'
               >
                 <div class="photo__frame">
                   <img
@@ -789,7 +664,7 @@
               </figure>
               <figure
                 class="photo"
-                data-annotations='[{"type":"circle","x":40,"y":45,"r":10,"n":1},{"type":"circle","x":70,"y":30,"r":8,"n":2}]'
+                data-annotations='[{"type":"circle","x":20,"y":45,"r":10,"n":1},{"type":"circle","x":70,"y":30,"r":8,"n":2}]'
               >
                 <div class="photo__frame">
                   <img
@@ -837,26 +712,17 @@
       <!-- ===== Mapping & risk ===== -->
       <section class="story-part" aria-labelledby="h-mapping-part">
         <div class="part-heading wrap">
-          <h2 id="h-mapping-part">2026 Data Update &amp; Mapping</h2>
+          <h2 id="h-mapping-part">2026 data update &amp; mapping</h2>
         </div>
-        <section
-          id="by-the-numbers"
-          class="chapter"
-          aria-labelledby="h-by-the-numbers"
-        >
+        <section id="whats-new" class="chapter" aria-labelledby="h-whats-new">
           <div class="wrap">
-            <h3 id="h-by-the-numbers" class="chapter-title" tabindex="-1">
-              What's new?
-            </h3>
-            <p class="big">
-              The 2026 update includes revised layers for: <br>Coastal bluff
-              stability </br>Sediment </br>Habitat ratings
-            </p>
+            <h3 id="h-whats-new" class="chapter-title" tabindex="-1">What's new</h3>
+            <p class="big">The 2026 Casco Bay update brings together bluff stability, sediment value, and nearby habitats.</p>
           </div>
-    
+        </section>
 
         <section id="rating" class="chapter" aria-labelledby="h-rating">
-          <div class="wrap">
+          <div class="wrap wrap--wide">
             <h3 id="h-rating" class="chapter-title" tabindex="-1">
               How bluffs are rated
             </h3>
@@ -971,19 +837,15 @@
                   How much a bluff <b>feeds</b> nearby beaches, flats and
                   marshes.
                 </p>
-                <ul class="mini-list">
-                  <li><span>Erosion signs</span><b>0–6 each</b></li>
-                  <li><span>Sediment moving offshore</span><b>0–12</b></li>
-                  <li><span>Beach, flat or marsh below</span><b>+3</b></li>
-                  <li>
-                    <span>Dune · fringing marsh · shellfish / worm flats</span
-                    ><b>+6 each</b>
-                  </li>
-                </ul>
-                <p class="scale">
-                  <span>None</span><span>Low</span><span>Medium</span
-                  ><span>High</span>
-                </p>
+                <dl class="sediment-points">
+                  <div><dt>Erosion signs: toe erosion, bare sediment, slumps, failed armor</dt><dd>0, 2, 4, or 6 each</dd></div>
+                  <div><dt>Evidence of sediment transport</dt><dd>0, 4, 8, or 12</dd></div>
+                  <div><dt>Bluff height, when erosion signs total more than 4</dt><dd>0, 2, 4, or 6</dd></div>
+                  <div><dt>Vegetated shore or beach / flat</dt><dd>+3 per type</dd></div>
+                  <div><dt>Dunes, fringing marsh, shellfish / worm habitat</dt><dd>+6 per habitat</dd></div>
+                </dl>
+                <p class="fine">Shellfish and marine worm habitat count together once. The numeric score and mapped sediment class are separate fields; MGS's published method does not specify numeric cutoffs for the classes.</p>
+                <p class="fine"><a href="https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/MGS_Coastal_Bluffs/FeatureServer" target="_blank" rel="noopener noreferrer">MGS sediment scoring method</a></p>
               </div>
               <div class="score-card">
                 <h4 id="update-habitats" class="update-title" tabindex="-1">
@@ -1013,81 +875,6 @@
               >. Terrain counts in full when visible signs total more than 8,
               half for 5–8, and not at all below 5.
             </p>
-          </div>
-        </section>
-      <div class="wrap">
-            <h3 id="h-by-the-numbers" class="chapter-title" tabindex="-1">
-              By the numbers
-            </h3>
-            <p class="big">
-              A statewide picture of Maine's mapped coastal bluffs.
-            </p>
-            <div class="stats">
-              <p class="stat stat--S">
-                <span class="stat__num" data-count data-stat="bluffMiles"
-                  >1,689</span
-                ><span class="stat__label">miles of coastal bluff mapped</span>
-              </p>
-              <p class="stat stat--U">
-                <span class="stat__num" data-count data-stat="movingMiles"
-                  >579</span
-                ><span class="stat__label"
-                  >miles unstable or highly unstable</span
-                >
-              </p>
-              <p class="stat stat--H">
-                <span class="stat__num" data-count data-stat="highMiles"
-                  >77</span
-                ><span class="stat__label">miles highly unstable</span>
-              </p>
-            </div>
-
-            <figure class="waffle-fig">
-              <div
-                class="waffle"
-                role="img"
-                data-waffle
-                aria-label="Share of Maine's bluff miles by stability: about 66% stable, 30% unstable, 4% highly unstable."
-              ></div>
-              <figcaption class="waffle-key">
-                <span
-                  ><i class="sw sw--S"></i>Stable
-                  <b data-stat="pctS">66%</b></span
-                >
-                <span
-                  ><i class="sw sw--U"></i>Unstable
-                  <b data-stat="pctU">30%</b></span
-                >
-                <span
-                  ><i class="sw sw--H"></i>Highly unstable
-                  <b data-stat="pctH">4%</b></span
-                >
-                <span class="waffle-key__note"
-                  >1 square ≈ 1% of bluff miles</span
-                >
-              </figcaption>
-            </figure>
-
-            <p class="data-source">
-              Data source:
-              <a
-                href="https://www.maine.gov/dacf/mgs/pubs/digital/bluffs.htm"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Maine Geological Survey coastal bluff data<span
-                  class="sr-only"
-                >
-                  (opens in a new tab)</span
-                ></a
-              >.
-            </p>
-
-            <noscript
-              ><p class="fine">
-                JavaScript is off. Figures show the October 9, 2026 MGS
-                snapshot.
-              </p></noscript
-            >
           </div>
         </section>
         <!-- ===== 5. The 2026 map ===== -->
@@ -1208,107 +995,40 @@
         </section>
 
         <!-- ===== 6. High risk ===== -->
-        <section
-          id="high-risk"
-          class="chapter chapter--tint"
-          aria-labelledby="h-risk"
-        >
+        <section id="high-risk" class="chapter" aria-labelledby="h-risk">
           <div class="wrap">
-            <h3 id="h-risk" class="chapter-title" tabindex="-1">High Risk Areas</h3>
-            <p class="big">
-              MGS classifies the shore <em>twice</em>: what's at the water's
-              edge, and how stable the bluff face is above it.
-            </p>
-          </div>
-
-          <div class="wrap wrap--wide">
-            <figure class="matrix-fig">
-              <div class="matrix-scroll">
-                <table class="matrix" data-matrix>
-                  <caption class="sr-only">
-                    Miles of Maine shoreline by bluff face stability (rows) and
-                    shoreline type below the bluff (columns).
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col" class="matrix__corner">
-                        <span>Bluff face ↓</span><span>Shoreline →</span>
-                      </th>
-                      <th scope="col" data-col="L">
-                        <b>Ledge</b><small>bedrock outcrop</small>
-                      </th>
-                      <th scope="col" data-col="A">
-                        <b>Armored</b><small>seawall, riprap</small>
-                      </th>
-                      <th scope="col" data-col="V">
-                        <b>Salt marsh</b><small>vegetated marsh</small>
-                      </th>
-                      <th scope="col" data-col="N">
-                        <b>Beach / flat</b><small>sand, mud, cobble</small>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr data-row="H">
-                      <th scope="row">
-                        <i class="sw sw--H"></i><b>Highly unstable</b
-                        ><small>near-vertical, bare, fallen trees</small>
-                      </th>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                    </tr>
-                    <tr data-row="U">
-                      <th scope="row">
-                        <i class="sw sw--U"></i><b>Unstable</b
-                        ><small>shrubby, bare spots, tilting trees</small>
-                      </th>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                    </tr>
-                    <tr data-row="S">
-                      <th scope="row">
-                        <i class="sw sw--S"></i><b>Stable</b
-                        ><small>gentle, fully vegetated</small>
-                      </th>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                    </tr>
-                    <tr data-row="N">
-                      <th scope="row">
-                        <i class="sw sw--N"></i><b>No bluff</b
-                        ><small>under 3 ft of sediment</small>
-                      </th>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <figcaption class="matrix-cap">
-                <span>Miles of shoreline. Darker = more miles.</span>
-                <span class="matrix-cap__insight" data-insight
-                  >Bluffs above <b>beaches and flats</b> are the most likely to
-                  be highly unstable.</span
-                >
-              </figcaption>
+            <h3 id="h-risk" class="chapter-title" tabindex="-1">High risk areas</h3>
+            <p class="big">Read the bluff face and the shoreline together.</p>
+            <figure class="classification-example">
+              <div class="classification-example__land" aria-hidden="true"><span>Bluff-face color + shoreline pattern</span></div>
+              <div class="classification-example__shore" aria-hidden="true"></div>
+              <figcaption>MGS printed maps use colored, patterned bands beside the shoreline. Band width does not represent bluff width. This is a conceptual example.</figcaption>
             </figure>
-            <p class="fine">
-              Classification from the
-              <a
-                href="https://www.maine.gov/dacf/mgs/pubs/mapuse/series/bluffs/bluff-exp.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                >MGS Coastal Bluffs map explanation (PDF)</a
-              >. Some shores have more than one type.
-            </p>
+          </div>
+          <div class="wrap wrap--wide classification-guide">
+            <div>
+              <h4>Color: bluff-face stability</h4>
+              <ul class="classification-list">
+                <li><i class="classification-swatch classification-swatch--H" aria-hidden="true"></i><div><strong>Highly unstable</strong><p>Steep, exposed faces; fallen trees or displaced sediment.</p></div></li>
+                <li><i class="classification-swatch classification-swatch--U" aria-hidden="true"></i><div><strong>Unstable</strong><p>Some bare ground, shrubs, or leaning trees.</p></div></li>
+                <li><i class="classification-swatch classification-swatch--S" aria-hidden="true"></i><div><strong>Stable</strong><p>Gentle slopes with continuous plant cover.</p></div></li>
+                <li><i class="classification-swatch classification-swatch--N" aria-hidden="true"></i><div><strong>No bluff</strong><p>Low shore or ledge with little sediment.</p></div></li>
+              </ul>
+            </div>
+            <div>
+              <h4>Pattern: shoreline type</h4>
+              <p class="classification-intro">Ruled patterns distinguish shore types on printed maps. Digital records use these codes:</p>
+              <ul class="classification-list">
+                <li><span class="shore-code">L</span><div><strong>Ledge</strong><p>Predominantly exposed bedrock.</p></div></li>
+                <li><span class="shore-code">A</span><div><strong>Armored</strong><p>Seawalls, riprap, or other built structures.</p></div></li>
+                <li><span class="shore-code">V</span><div><strong>Salt marsh</strong><p>Vegetated marsh at the shoreline.</p></div></li>
+                <li><span class="shore-code">N</span><div><strong>Beach / flat</strong><p>Loose sediment, from mud to cobbles.</p></div></li>
+              </ul>
+            </div>
+          </div>
+          <div class="wrap">
+            <p class="fine">A segment may include several shore types. Bluff-face classes describe recent surface activity; landslide potential requires additional information.</p>
+            <p class="fine">Source: <a href="https://www.maine.gov/dacf/mgs/pubs/mapuse/series/bluffs/bluff-exp.pdf" target="_blank" rel="noopener noreferrer">MGS Coastal Bluffs map explanation (PDF)</a>.</p>
           </div>
         </section>
       </section>
@@ -1388,10 +1108,10 @@
             </p>
           </div>
 
+        </section>
+        <section id="model-ordinance" class="chapter" aria-labelledby="h-model-ordinance">
           <div class="wrap prose">
-            <h2 class="sub" id="model-ordinance">
-              Model ordinance
-            </h2>
+            <h3 id="h-model-ordinance" class="chapter-title" tabindex="-1">Model ordinance</h3>
             <p>
               Maps and site designs support bluff management, while local
               policies shape long-term resilience. Shoreland zoning provides a
@@ -1404,7 +1124,7 @@
               municipalities can adapt to strengthen bluff management in local
               planning and land use decisions.
             </p>
-            <h5>Why do local ordinances matter?</h5>
+            <h4>Why do local ordinances matter?</h4>
             <ul>
               <li>Municipalities can establish local land use regulations</li>
               <li>
@@ -1420,7 +1140,7 @@
                 the natural role of sediment processes
               </li>
             </ul>
-            <h5>Project approach</h5>
+            <h4>Project approach</h4>
             <ul>
               <li>Reviewed existing municipal shoreland zoning language</li>
               <li>
@@ -1497,29 +1217,17 @@
                   <div class="case__credit" hidden></div>
                   <div class="case__gallery">
                     <figure>
-                      <img
-                        src="assets/img/Willard%20Beach_Before.jpg"
-                        width="800"
-                        height="600"
-                        loading="lazy"
-                        alt="Conceptual bluff illustration; "
-                      />
-                      <figcaption>
-                        View of Coastal Bluff seaward of CSEC. 
+<a aria-label="View full-size image: View of Coastal Bluff seaward of CSEC. (opens in a new tab)" class="case__image-link" href="assets/img/Willard%20Beach_Before.jpg" rel="noopener noreferrer" target="_blank"><img alt="View of Coastal Bluff seaward of CSEC." height="600" loading="lazy" src="assets/img/Willard%20Beach_Before.jpg" width="800"/></a>
+<figcaption>
+                        View of Coastal Bluff seaward of CSEC.
                       </figcaption>
-                    </figure>
+</figure>
                                       <figure>
-                      <img
-                        src="assets/img/Willard%20Beach_Section.jpg"
-                        width="800"
-                        height="600"
-                        loading="lazy"
-                        alt="Conceptual bluff illustration; "
-                      />
-                      <figcaption>
-                        Proposed detail section. 
+<a aria-label="View full-size image: Proposed detail section. (opens in a new tab)" class="case__image-link" href="assets/img/Willard%20Beach_Section.jpg" rel="noopener noreferrer" target="_blank"><img alt="Proposed detail section." height="600" loading="lazy" src="assets/img/Willard%20Beach_Section.jpg" width="800"/></a>
+<figcaption>
+                        Proposed detail section.
                       </figcaption>
-                    </figure>
+</figure>
                   </div>
                   <div class="case__content">
                     <h5>Project overview</h5>
@@ -1607,29 +1315,17 @@
                   <div class="case__credit" hidden></div>
                   <div class="case__gallery">
                     <figure>
-                      <img
-                        src="assets/img/Mitchell Field_Before.jpg"
-                        width="800"
-                        height="600"
-                        loading="lazy"
-                        alt="View of coastal bluff south of drainage channel"
-                      />
-                      <figcaption>
+<a aria-label="View full-size image: View of coastal bluff south of drainage channel. (opens in a new tab)" class="case__image-link" href="assets/img/Mitchell Field_Before.jpg" rel="noopener noreferrer" target="_blank"><img alt="View of coastal bluff south of drainage channel." height="600" loading="lazy" src="assets/img/Mitchell Field_Before.jpg" width="800"/></a>
+<figcaption>
                         View of coastal bluff south of drainage channel.
                       </figcaption>
-                    </figure>
+</figure>
                       <figure>
-                      <img
-                        src="assets/img/Mitchell Field_birdeye.jpg"
-                        width="800"
-                        height="600"
-                        loading="lazy"
-                        alt="Proposed bird eye view"
-                      />
-                      <figcaption>
+<a aria-label="View full-size image: Proposed bird eye view (opens in a new tab)" class="case__image-link" href="assets/img/Mitchell Field_birdeye.jpg" rel="noopener noreferrer" target="_blank"><img alt="Proposed bird eye view" height="600" loading="lazy" src="assets/img/Mitchell Field_birdeye.jpg" width="800"/></a>
+<figcaption>
                         Proposed bird eye view
                       </figcaption>
-                    </figure>
+</figure>
                   </div>
                   <div class="case__content">
                     <h5>Project overview</h5>
@@ -1724,28 +1420,16 @@
                   <div class="case__credit" hidden></div>
                   <div class="case__gallery">
                     <figure>
-                      <img
-                        src="assets/img/Yarmouth_Before.jpg"
-                        width="800"
-                        height="600"
-                        loading="lazy"
-                        alt="View of eroded coastal bluff with sand substrates and failing vegetation"
-                      />
-                      <figcaption>
+<a aria-label="View full-size image: View of eroded coastal bluff with sand substrates and failing vegetation (opens in a new tab)" class="case__image-link" href="assets/img/Yarmouth_Before.jpg" rel="noopener noreferrer" target="_blank"><img alt="View of eroded coastal bluff with sand substrates and failing vegetation" height="600" loading="lazy" src="assets/img/Yarmouth_Before.jpg" width="800"/></a>
+<figcaption>
                         View of eroded coastal bluff with sand substrates and failing vegetation
                       </figcaption>
-                    </figure>                    <figure>
-                      <img
-                        src="assets/img/Yarmouth_Section.jpg"
-                        width="800"
-                        height="600"
-                        loading="lazy"
-                        alt="View of eroded coastal bluff with sand substrates and failing vegetation"
-                      />
-                      <figcaption>
-                        Proposed section plan. 
+</figure>                    <figure>
+<a aria-label="View full-size image: Proposed section plan. (opens in a new tab)" class="case__image-link" href="assets/img/Yarmouth_Section.jpg" rel="noopener noreferrer" target="_blank"><img alt="Proposed section plan." height="600" loading="lazy" src="assets/img/Yarmouth_Section.jpg" width="800"/></a>
+<figcaption>
+                        Proposed section plan.
                       </figcaption>
-                    </figure>
+</figure>
                   </div>
                   <div class="case__content">
                     <h5>Project overview</h5>

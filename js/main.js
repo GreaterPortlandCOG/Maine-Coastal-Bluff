@@ -1,10 +1,10 @@
 /* ==========================================================
    Coastal Bluffs Story Map — behavior
    - Section nav (active state, mobile drawer) + progress bar
-   - Live stats from the bluff service, animated counters, waffle chart
+   - Quiet statewide context totals, refreshed from the bluff service
    - Bluff cross-section diagram scrolly
    - "Score a bluff" calculator (MGS stability scoring)
-   - Shoreline type × stability matrix (live)
+   - Classification guide for bluff-face stability and shoreline type
    - Photo annotations (SVG overlay from data-annotations)
    - Maps: bluff data fetched once, shared by hero + scrolly maps; click pop-ups
    ========================================================== */
@@ -140,41 +140,12 @@
   /* ---------- Live stats ---------- */
   var stats = { S: 1110.4, U: 501.5, H: 77.1 }; // miles; fallback if the service is unreachable
 
-  function percents() {
-    // Largest-remainder rounding so the three shares add up to exactly 100
-    var total = stats.S + stats.U + stats.H;
-    var raw = ["S", "U", "H"].map(function (k) { return { k: k, v: stats[k] / total * 100 }; });
-    raw.forEach(function (r) { r.f = Math.floor(r.v); });
-    var left = 100 - raw.reduce(function (a, r) { return a + r.f; }, 0);
-    raw.slice().sort(function (a, b) { return (b.v - b.f) - (a.v - a.f); })
-      .slice(0, left).forEach(function (r) { r.f++; });
-    var out = {}; raw.forEach(function (r) { out[r.k] = r.f; });
-    return out;
-  }
-
   function renderStats() {
-    var p = percents();
-    var v = {
-      bluffMiles: stats.S + stats.U + stats.H, movingMiles: stats.U + stats.H, highMiles: stats.H,
-      pctS: p.S + "%", pctU: p.U + "%", pctH: p.H + "%"
-    };
+    var values = { bluffMiles: stats.S + stats.U + stats.H, movingMiles: stats.U + stats.H, highMiles: stats.H };
     $$("[data-stat]").forEach(function (el) {
-      var val = v[el.getAttribute("data-stat")];
-      if (val == null) return;
-      var text = typeof val === "number" ? fmt(val) : val;
-      el.setAttribute("data-final", text);
-      if (!el.hasAttribute("data-counting")) el.textContent = text;
+      var value = values[el.getAttribute("data-stat")];
+      if (value != null) el.textContent = fmt(value);
     });
-    var w = document.querySelector("[data-waffle]");
-    if (w) {
-      w.setAttribute("aria-label", "Share of Maine's bluff miles by stability: about " +
-        p.S + "% stable, " + p.U + "% unstable, " + p.H + "% highly unstable.");
-      var cells = [];
-      ["H", "U", "S"].forEach(function (k) { for (var i = 0; i < p[k]; i++) cells.push(k); });
-      w.innerHTML = cells.map(function (k, i) {
-        return '<span class="cell cell--' + k + '" style="--i:' + i + '"></span>';
-      }).join("");
-    }
   }
 
   var statsContainer = document.querySelector(".stats");
@@ -208,25 +179,6 @@
       }).finally(function () { statsLoading = false; });
   }
 
-  // Animated counters: the final number is in the HTML, so it reads correctly without JS
-  $$("[data-count]").forEach(function (el) {
-    if (reduceMotion) return;
-    onView(el, function () {
-      var final = parseFloat((el.getAttribute("data-final") || el.textContent).replace(/,/g, ""));
-      if (isNaN(final)) return;
-      el.setAttribute("data-counting", "");
-      var t0 = performance.now(), dur = 1400;
-      (function tick(t) {
-        var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        el.textContent = fmt(final * e);
-        if (k < 1) requestAnimationFrame(tick);
-        else { el.removeAttribute("data-counting"); el.textContent = el.getAttribute("data-final") || fmt(final); }
-      })(t0);
-    });
-  });
-
-  var waffleEl = document.querySelector("[data-waffle]");
-  if (waffleEl) onView(waffleEl, function (el) { el.classList.add("is-in"); });
   renderStats();
   loadStats();
   setInterval(function () { if (!document.hidden) loadStats(); }, statsRefreshMs);
@@ -329,69 +281,6 @@
     preset("U");
   }
 
-  /* ---------- Shoreline type × stability matrix (live) ---------- */
-  var matrix = document.querySelector("[data-matrix]");
-  // Fallback miles (2026-10-08 snapshot); replaced by a live query
-  var MATRIX_FALLBACK = {
-    L: { S: 299.0, U: 120.6, H: 16.7, N: 1009.0 }, A: { S: 138.9, U: 28.6, H: 3.3, N: 79.6 },
-    V: { S: 492.8, U: 186.2, H: 19.1, N: 447.8 }, N: { S: 209.3, U: 189.1, H: 39.2, N: 224.1 }
-  };
-  var TYPE_NAMES = { L: "ledge", A: "armored shores", V: "salt marsh", N: "beaches and flats" };
-
-  function mix(a, b, t) {
-    var pa = [1, 3, 5].map(function (i) { return parseInt(a.substr(i, 2), 16); });
-    var pb = [1, 3, 5].map(function (i) { return parseInt(b.substr(i, 2), 16); });
-    return "rgb(" + pa.map(function (v, i) { return Math.round(v + (pb[i] - v) * t); }).join(",") + ")";
-  }
-
-  function renderMatrix(M) {
-    if (!matrix) return;
-    var cols = ["L", "A", "V", "N"], max = 0, share = {};
-    cols.forEach(function (c) {
-      ["S", "U", "H", "N"].forEach(function (r) { max = Math.max(max, M[c][r] || 0); });
-      var bluff = (M[c].S || 0) + (M[c].U || 0) + (M[c].H || 0);
-      share[c] = bluff ? (M[c].H || 0) / bluff : 0;
-    });
-    var peak = cols.slice().sort(function (a, b) { return share[b] - share[a]; });
-    $$("tbody tr", matrix).forEach(function (tr) {
-      var r = tr.getAttribute("data-row");
-      $$("td", tr).forEach(function (td, i) {
-        var c = cols[i], mi = M[c][r] || 0, t = Math.sqrt(mi / max);
-        var bluff = (M[c].S || 0) + (M[c].U || 0) + (M[c].H || 0);
-        td.style.setProperty("--cell-bg", mix("#f3f6f8", "#003f67", t));
-        td.style.setProperty("--cell-ink", t > 0.55 ? "#fff" : "#16212b");
-        td.innerHTML = "<b>" + fmt(mi) + "</b><small>miles" +
-          (r !== "N" && bluff ? " · " + Math.round(mi / bluff * 100) + "% of bluffs" : "") + "</small>";
-        td.classList.toggle("is-peak", r === "H" && c === peak[0]);
-      });
-    });
-    var ins = document.querySelector("[data-insight]");
-    if (ins) {
-      ins.innerHTML = "Bluffs above <b>" + TYPE_NAMES[peak[0]] + "</b> are the most likely to be highly unstable: " +
-        Math.round(share[peak[0]] * 100) + "%, vs. " + Math.round(share[peak[3]] * 100) + "% above " + TYPE_NAMES[peak[3]] + ".";
-    }
-  }
-
-  if (matrix) {
-    renderMatrix(MATRIX_FALLBACK);
-    if (CFG.bluffs && CFG.bluffs.url) {
-      query({ where: "1=1", groupByFieldsForStatistics: "TYPE,STABILITY", outStatistics: sumStat(CFG.bluffs.lengthField, "len") })
-        .then(function (d) {
-          if (!d.features) return;
-          var M = { L: {}, A: {}, V: {}, N: {} };
-          d.features.forEach(function (f) {
-            var a = f.attributes, t = a.TYPE || "", s = a.STABILITY;
-            if (!/^[SUHN]$/.test(s)) return;
-            // Mixed types (e.g. "L-V") count toward each type present
-            ["L", "A", "V", "N"].forEach(function (k) {
-              if (t.indexOf(k) !== -1) M[k][s] = (M[k][s] || 0) + a.len / MI;
-            });
-          });
-          renderMatrix(M);
-        }).catch(function () {});
-    }
-  }
-
   /* ---------- Step tracking (shared by diagram + map scrollies) ---------- */
   function trackSteps(scrolly, onStep) {
     var steps = $$(".step", scrolly);
@@ -418,10 +307,10 @@
   $$(".scrolly--diagram").forEach(function (scrolly) {
     var fig = scrolly.querySelector("[data-diagram]");
     var captions = {
-      slope: "Gentler slope (left); steeper slope with potential failure (right).",
+      slope: "The highlighted bluff face shows its slope.",
       shape: "Height and the bluff profile influence stability.",
       veg: "Roots help hold sediment in place.",
-      shore: "The shoreline buffers wave energy at the base of the bluff.",
+      shore: "Waves move toward the beach at the base of the bluff.",
       water: "Surface runoff flows downhill; groundwater seeps through sediment.",
       slr: "Higher water reaches and erodes the bluff toe.",
       all: "Vegetation loss, runoff, and waves can weaken a bluff together."
@@ -552,12 +441,12 @@
     var lenFt = typeof a.Shape__Length === "number" ? Math.round(a.Shape__Length * 3.28084) + " ft segment" : "";
     var foot = [a.Confidence ? "Confidence: " + a.Confidence : "", lenFt, gapNote].filter(Boolean).join(" \u00b7 ");
     return '<div class="pop"><p class="pop__place">' + esc(placeName(a.QUADNAME) || "Maine coast") + "</p>" +
-      '<section class="pop__section"><h3><span>1</span>Stability rating</h3><div class="pop__head">' +
+      '<section class="pop__section"><h3><span class="pop__mark" aria-hidden="true"></span>Stability rating</h3><div class="pop__head">' +
       '<span class="pop__rating pop__rating--' + esc(r) + '">' + esc(label) + "</span>" +
       (hasScore ? '<div class="pop__score"><b>' + esc(a.Score) + "</b><span>score</span></div>" : "") + "</div>" + scoring + "</section>" +
-      '<section class="pop__section"><h3><span>2</span>Sediment value</h3><span class="pop__value">' + esc(a.Sediment_Value || "Not recorded") + "</span>" +
+      '<section class="pop__section"><h3><span class="pop__mark" aria-hidden="true"></span>Sediment value</h3><span class="pop__value">' + esc(a.Sediment_Value || "Not recorded") + "</span>" +
       (a.Sediment_Score != null ? "<p>Sediment score: <strong>" + esc(a.Sediment_Score) + "</strong></p>" : '<p class="pop__empty">A sediment score is not recorded.</p>') + "</section>" +
-      '<section class="pop__section"><h3><span>3</span>Nearby habitats</h3><p><strong class="pop__value">' + (hasCount ? esc(a.Habitat_Count) : "Not recorded") + "</strong>special habitats within 328 ft</p>" + habitatList + "</section>" +
+      '<section class="pop__section"><h3><span class="pop__mark" aria-hidden="true"></span>Nearby habitats</h3><p><strong class="pop__value">' + (hasCount ? esc(a.Habitat_Count) : "Not recorded") + "</strong>special habitats within 328 ft</p>" + habitatList + "</section>" +
       '<p class="pop__foot">' + esc(foot) + "</p></div>";
   }
 
@@ -648,7 +537,7 @@
           map.closePopup();
           map.setView([point[1], point[0]], 14, { animate: false });
           var geo = { type: "Feature", properties: feature.attributes, geometry: { type: "MultiLineString", coordinates: paths } };
-          var highlight = L.geoJSON(geo, { interactive: false }).addTo(map);
+          var highlight = L.geoJSON(geo, { interactive: false, renderer: renderer }).addTo(map);
           var layer;
           highlight.eachLayer(function (child) { layer = child; });
           showSegment(layer, [point[1], point[0]], feature.attributes);
